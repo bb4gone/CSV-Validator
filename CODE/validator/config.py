@@ -156,7 +156,16 @@ def _parse_dialect(data: Any, where: str) -> DialectConfig:
     obj = _require_dict(data, where)
     _check_allowed_keys(
         obj,
-        {"delimiter", "quoteChar", "doubleQuote", "encoding", "hasHeader", "maxFieldSize"},
+        {
+            "delimiter",
+            "quoteChar",
+            "doubleQuote",
+            "encoding",
+            "hasHeader",
+            "maxFieldSize",
+            "skipEmptyRows",
+            "stopAtMarker",
+        },
         where,
     )
     delimiter = obj.get("delimiter", defaults.delimiter)
@@ -180,16 +189,25 @@ def _parse_dialect(data: Any, where: str) -> DialectConfig:
     encoding = obj.get("encoding", defaults.encoding)
     if not isinstance(encoding, str) or not encoding:
         _fail(f"{where}.encoding", "ожидается непустая строка кодировки")
-    try:
-        info = codecs.lookup(encoding)
-    except LookupError:
-        _fail(f"{where}.encoding", f"неизвестная кодировка «{encoding}»")
-    if not getattr(info, "_is_text_encoding", True):
-        _fail(f"{where}.encoding", f"кодировка «{encoding}» не является текстовой")
+    if encoding != "auto":
+        try:
+            info = codecs.lookup(encoding)
+        except LookupError:
+            _fail(f"{where}.encoding", f"неизвестная кодировка «{encoding}»")
+        if not getattr(info, "_is_text_encoding", True):
+            _fail(f"{where}.encoding", f"кодировка «{encoding}» не является текстовой")
 
     has_header = _optional_bool(obj, "hasHeader", defaults.has_header, where)
     max_field = obj.get("maxFieldSize", defaults.max_field_size)
     max_field = _require_int(max_field, f"{where}.maxFieldSize", 1)
+    skip_empty_rows = _optional_bool(
+        obj, "skipEmptyRows", defaults.skip_empty_rows, where
+    )
+    stop_marker = obj.get("stopAtMarker", defaults.stop_at_marker)
+    if stop_marker is not None:
+        if not isinstance(stop_marker, str) or not stop_marker.strip():
+            _fail(f"{where}.stopAtMarker", "ожидается непустая строка или null")
+        stop_marker = stop_marker.strip()
     return DialectConfig(
         delimiter=delimiter,
         quotechar=quotechar,
@@ -197,6 +215,8 @@ def _parse_dialect(data: Any, where: str) -> DialectConfig:
         encoding=encoding,
         has_header=has_header,
         max_field_size=max_field,
+        skip_empty_rows=skip_empty_rows,
+        stop_at_marker=stop_marker,
     )
 
 

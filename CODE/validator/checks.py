@@ -483,7 +483,16 @@ class ValidatorEngine:
         width_message = width_cfg.get("message") if width_cfg else None
 
         records_seen = 0
+        stop_marker = self.rule.dialect.stop_at_marker
+        skip_empty_rows = self.rule.dialect.skip_empty_rows
         for record in reader.records():
+            if record.problem is None:
+                if stop_marker is not None and any(
+                    field.strip().startswith(stop_marker) for field in record.fields
+                ):
+                    break
+                if skip_empty_rows and not any(field.strip() for field in record.fields):
+                    continue
             records_seen += 1
             if record.problem is not None:
                 self.writer.add_record(False)

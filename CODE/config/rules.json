@@ -11,9 +11,11 @@
         "delimiter": ";",
         "quoteChar": "\"",
         "doubleQuote": true,
-        "encoding": "utf-8-sig",
+        "encoding": "auto",
         "hasHeader": true,
-        "maxFieldSize": 10485760
+        "maxFieldSize": 10485760,
+        "skipEmptyRows": true,
+        "stopAtMarker": "Итого к оплате"
       },
       "header": {
         "columnOrder": "any",
@@ -227,7 +229,7 @@
             {
               "type": "enum",
               "values": ["ТестБонус", "ОПМ-Бонус"],
-              "severity": "error"
+              "severity": "warning"
             }
           ]
         },

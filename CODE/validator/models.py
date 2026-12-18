@@ -230,6 +230,8 @@ class DialectConfig:
     encoding: str = "utf-8-sig"
     has_header: bool = True
     max_field_size: int = 10485760
+    skip_empty_rows: bool = False
+    stop_at_marker: str | None = None
 
 
 @dataclass

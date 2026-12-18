@@ -91,6 +91,34 @@ class _LineStream:
         return total
 
 
+def detect_encoding(path: str) -> str:
+    """Определить кодировку файла: BOM UTF-32/UTF-16/UTF-8, иначе валидный UTF-8, иначе cp1251."""
+    with open(path, "rb") as fh:
+        head = fh.read(4)
+    if head.startswith(codecs.BOM_UTF32_LE) or head.startswith(codecs.BOM_UTF32_BE):
+        return "utf-32"
+    if head.startswith(codecs.BOM_UTF8):
+        return "utf-8-sig"
+    if head.startswith(codecs.BOM_UTF16_LE) or head.startswith(codecs.BOM_UTF16_BE):
+        return "utf-16"
+
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            try:
+                decoder.decode(chunk)
+            except UnicodeDecodeError:
+                return "cp1251"
+    try:
+        decoder.decode(b"", final=True)
+    except UnicodeDecodeError:
+        return "cp1251"
+    return "utf-8-sig"
+
+
 def scan_encoding(path: str, encoding: str) -> EncodingScan:
     """Предварительный проход по файлу: число замен U+FFFD и строка первой замены."""
     result = EncodingScan()
@@ -125,6 +153,7 @@ class CsvReader:
     def __init__(self, path: str, settings: ReaderSettings) -> None:
         self.path = path
         self.settings = settings
+        self.encoding: str = settings.encoding
         self.encoding_scan: EncodingScan | None = None
         self.header_fields: list[str] | None = None
         self.header_line: int = 0
@@ -136,9 +165,13 @@ class CsvReader:
         self._row_num = 0
 
     def open(self) -> "CsvReader":
-        self.encoding_scan = scan_encoding(self.path, self.settings.encoding)
+        encoding = self.settings.encoding
+        if encoding == "auto":
+            encoding = detect_encoding(self.path)
+        self.encoding = encoding
+        self.encoding_scan = scan_encoding(self.path, encoding)
         self._file = open(
-            self.path, "r", encoding=self.settings.encoding, errors="replace", newline=""
+            self.path, "r", encoding=encoding, errors="replace", newline=""
         )
         self._stream = _LineStream(self._file)
         kwargs: dict[str, Any] = {"delimiter": self.settings.delimiter, "strict": False}

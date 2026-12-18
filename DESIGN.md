@@ -24,7 +24,7 @@
 | ID | Требование |
 | --- | --- |
 | R1 | Пользователь **явно выбирает правило** (`--rule <name>` из `--config`, по умолчанию `config/rules.json`); автоматического подбора правила по файлу нет. Одно правило описывает один тип файлов |
-| R2 | Правило задаёт диалект CSV: `delimiter`, `quoteChar`, `doubleQuote`, `encoding` (`utf-8-sig`, `cp1251`, …), `hasHeader`, `maxFieldSize` (по умолчанию 10 МБ) |
+| R2 | Правило задаёт диалект CSV: `delimiter`, `quoteChar`, `doubleQuote`, `encoding` (`utf-8-sig`, `cp1251`, `auto` — автоопределение UTF/cp1251, …), `hasHeader`, `maxFieldSize` (по умолчанию 10 МБ), `skipEmptyRows` (пропуск пустых строк), `stopAtMarker` (остановка чтения на маркере, например «Итого к оплате») |
 | R3 | Для CSV с заголовком колонки сопоставляются **по имени**; поля могут идти в произвольном порядке. Опция `header.columnOrder`: `any` — порядок не важен; `strict` — дополнительно проверяется объявленная последовательность. При `hasHeader: false` колонки задаются позиционно (`index`), `columnOrder` не применяется |
 | R4 | Политики заголовка: отсутствующая обязательная колонка → `missingColumn`; неизвестные (`unknownColumns`: `error`/`warning`/`ignore`) → `unknownColumn`; дубликаты → `duplicateColumn` (используется первое вхождение); пустое имя → `emptyColumnName`; хвостовой пустой разделитель (`allowTrailingDelimiter`) |
 | R5 | Формальные проверки колонок: `required`, `allowEmpty`, `string` (`minLength`/`maxLength`), `regex`, `enum`, `integer`, `number`, `decimal` (десятичный разделитель, знак, min/max), `unique`, с `severity` (`error`/`warning`) и шаблоном `message` |
@@ -66,20 +66,26 @@
 
 ```
 KVd05/
-├─ validator/
-│  ├─ __main__.py      # CLI: validate / list-rules / check-config
-│  ├─ config.py        # загрузка и валидация rules.json, выбор правила
-│  ├─ reader.py        # потоковое чтение CSV, диалект, кодировка, восстановление, счётчики строк
-│  ├─ header.py        # HeaderMap, нормализация, алиасы, дубликаты, columnOrder any|strict
-│  ├─ checks.py        # реестр формальных проверок колонок и строк
-│  ├─ formats.py       # DSL дат/времени: regex фиксированной ширины, auto-эталон, candidates
-│  ├─ report.py        # потоковая запись meta/error/summary, атомарная замена, лимиты
-│  └─ models.py        # Issue, Severity, Summary, Rule
-├─ config/rules.json   # пример правила bank_transactions
-├─ data/test.csv       # рабочие данные (локально, в .gitignore, не публикуются)
-├─ data/demo.csv       # синтетические демо-данные (публикуются)
-├─ tests/
-├─ README.md, ACCEPTANCE.md, DEMO.md, PROJECT_BRIEF.md, DESIGN.md
+├─ CODE/
+│  ├─ validator/
+│  │  ├─ __main__.py      # CLI: validate / list-rules / check-config
+│  │  ├─ config.py        # загрузка и валидация rules.json, выбор правила
+│  │  ├─ reader.py        # потоковое чтение CSV, диалект, автоопределение кодировки, восстановление, счётчики строк
+│  │  ├─ header.py        # HeaderMap, нормализация, алиасы, дубликаты, columnOrder any|strict
+│  │  ├─ checks.py        # реестр формальных проверок колонок и строк, пропуск служебных строк
+│  │  ├─ formats.py       # DSL дат/времени: regex фиксированной ширины, auto-эталон, candidates
+│  │  ├─ report.py        # потоковая запись meta/error/summary, атомарная замена, лимиты
+│  │  └─ models.py        # Issue, Severity, Summary, Rule
+│  ├─ config/rules.json   # правило bank_transactions (21 колонка, заголовок)
+│  ├─ config/rules2.json  # правило bank_transactions без заголовка (hasHeader: false, index)
+│  ├─ data/demo.csv       # синтетические демо-данные (публикуются)
+│  ├─ data2/              # тестовые примеры для rules2 (UTF-8 и cp1251)
+│  ├─ validate.cmd, validate2.cmd  # пакетный запуск, отдельный отчёт на файл
+│  ├─ tests/
+│  └─ .gitignore
+├─ data/test.csv          # рабочие данные (локально, в .gitignore, не публикуются)
+├─ RULES.md               # синтаксис rules.json
+├─ README.md, ACCEPTANCE.md, DEMO.md, PROJECT_BRIEF.md, DESIGN.md, DESIGN_REVIEW.md
 └─ .gitignore
 ```
 
@@ -116,7 +122,9 @@ KVd05/
 ### 5.3 Восстановление и полная обработка (R9)
 
 - Чтение: `csv.reader` с `strict=False`, `doublequote` из диалекта; `csv.field_size_limit(maxFieldSize)`.
+- Автоопределение кодировки (`encoding: "auto"`): для каждого файла потоково проверяется BOM UTF-32/UTF-16/UTF-8; иначе строгая проверка UTF-8 → `utf-8-sig`; иначе `cp1251`. Файлы только из ASCII определяются как UTF-8; битый UTF-8 трактуется как `cp1251`; `cp866`/`koi8-r` и UTF-16 без BOM не распознаются.
 - Декодирование: `errors="replace"`; при наличии замен фиксируется **одна** file-level запись `encodingReplacement` (warning) с числом замен и первой строкой; обработка продолжается.
+- Служебные строки: при `skipEmptyRows: true` строки, все поля которых пустые (включая строки только из разделителей), пропускаются и не входят в `records_total`; при `stopAtMarker` чтение прекращается на первой строке, где есть поле, начинающееся с маркера (после `trim`), — эта и последующие строки игнорируются. Обе опции применяются до `rowWidth` и остальных проверок.
 - NUL-байты: удаляются из значения, фиксируется `nullByte` (warning, счётчик).
 - `csv.Error` на записи (например, превышение `maxFieldSize` или иная аномалия): `parseError` на запись, запись пропускается, чтение продолжается со следующей; при неустранимой ошибке потока — `fileUnreadable` и переход к следующему файлу.
 - `row` — номер записи данных (1-based, заголовок не считается), `line` — физическая строка начала записи (`reader.line_num` до чтения записи, для многострочных полей в кавычках это строка начала).
@@ -184,6 +192,9 @@ KVd05/
 | `unique` | `backend: sqlite` (временная БД на диске), `scope: file`, очистка в `finally` |
 | Каталог | верхний уровень, `*.csv`, без рекурсии; `--recursive` и `--glob` включают иное |
 | `maxFieldSize` | `10485760` (10 МБ) |
+| `encoding` | `utf-8-sig`; `auto` — автоопределение UTF (с BOM) / строгий UTF-8 / cp1251 |
+| `skipEmptyRows` | `false` (в `rules.json` включено `true`) |
+| `stopAtMarker` | `null` (в `rules.json` — `"Итого к оплате"`) |
 | Максимальная длина `value` в отчёте | 200 символов |
 | Коды возврата | `0` / `1` / `2` |
 
@@ -198,7 +209,8 @@ KVd05/
 - **A5. Высокий процент ошибок и лимиты**: файл с ~50% брака — обработка доходит до конца, детали ограничены лимитом, `truncated: true`, `errors_omitted` = превышение, полные счётчики `by_code`/`by_column`; `maxErrorsDetail: 0` — детали содержит все ошибки.
 - **A6. Каталог и несколько файлов**: `--input dir1 file2.csv` → детерминированный порядок (сортировка), несколько файлов в одном отчёте, `summary` по каждому файлу + итог; `--recursive`/`--glob`; `hasHeader: false` в правиле; уникальность и auto-эталон сбрасываются между файлами.
 - **A7. Заголовок, алиасы, межполевое**: `columnOrder` `any` и `strict` (порядок изменён → `columnOrderMismatch`), отсутствующая/лишняя/дублирующаяся колонка, алиас и конфликт алиасов (`ambiguousColumn`), `requiredIf`, `compareDates`, `rowWidth`.
-- **A8. Кодировка и восстановление**: `cp1251`; битые байты → `encodingReplacement` (одна запись, обработка продолжена); NUL-байт; превышение `maxFieldSize` / `csv.Error` → `parseError` и продолжение; многострочные поля в кавычках — корректные `line`/`row`.
+- **A8. Кодировка и восстановление**: `cp1251`; `encoding: "auto"` (UTF-8/UTF-16/UTF-32 по BOM или строгий UTF-8, иначе cp1251); битые байты → `encodingReplacement` (одна запись, обработка продолжена); NUL-байт; превышение `maxFieldSize` / `csv.Error` → `parseError` и продолжение; многострочные поля в кавычках — корректные `line`/`row`.
+- **A12. Пропуск служебных строк**: `skipEmptyRows` пропускает пустые строки/строки из разделителей; `stopAtMarker` прекращает чтение на маркере (например, «Итого к оплате»); такие строки не дают `rowWidth` и не входят в `records_total`.
 - **A9. Ошибка записи отчёта**: недоступный каталог/занятый файл → код 2, tmp удалён, вход не тронут.
 - **A10. Безопасность и данные**: публикуемые файлы не содержат реальных реквизитов/ПДн/ключей; рабочие данные отсутствуют в Git-индексе и истории; демонстрация — на синтетическом `data/demo.csv`.
 - **Ручные проверки**: просмотр отчёта (jsonl/json/csv/txt) и stdout, проверка README-инструкции на чистом окружении с Python 3.11+.

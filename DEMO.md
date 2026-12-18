@@ -40,6 +40,20 @@ bank_transactions — Банковские транзакции: 21 колонк
 
 `elapsed_ms` в `summary` может отличаться при повторном запуске; остальные поля и набор ошибок детерминированы. При необходимости тот же отчёт можно получить в `json`, `csv` или `txt`: добавить `--report-format json|csv|txt` и указать `--report reports/demo.<ext>`.
 
+## Пакетный запуск и второй пример
+
+Windows-обёртки из каталога `CODE`:
+
+```powershell
+.\validate.cmd                    # все *.csv из CODE\data (правило config/rules.json, отчёт на каждый файл)
+.\validate.cmd data\demo.csv      # только указанный файл -> reports\demo-report.jsonl
+.\validate2.cmd                   # все *.csv из CODE\data2 (правило config/rules2.json, отчёт на каждый файл)
+```
+
+Параметры (`CSV_DIR`, `RULES_FILE`, `RULE_NAME`, `OUT_DIR`, `REPORT_SUFFIX`, `REPORT_FORMAT`, `RECURSIVE`) задаются в начале `.cmd`. Для каждого файла создаётся отчёт `<имя_файла>-report.<формат>`; формат передаётся в `--report-format`.
+
+Второй комплект — `CODE/config/rules2.json`: правило `bank_transactions` без заголовка (`hasHeader: false`, позиционные колонки `index: 0…20`, `encoding: "auto"`). Файлы в `CODE/data2/`: `demo20.csv` и `demo21.csv` (UTF-8) дают по 8 записей и 5 ошибок; `demo22.csv` (cp1251) автоматически определяется как `cp1251` и читается без `encodingReplacement`.
+
 ## Проверка пограничного случая
 
 **`format: auto` и единый эталон формата.** В колонке `transactionDate` эталон `dd.mm.yyyy` установлен первым корректным значением (`01.11.2026`, строка 1). Строка 6 содержит `2026-11-06` — значение соответствует другому кандидату `yyyy-mm-dd`, поэтому фиксируется `formatMismatch` с `expected: "dd.mm.yyyy"`, а в `details` сохраняется источник эталона: `format_source_row: 1`, `format_source_value: "01.11.2026"`. При этом строка 5 (`31.02.2026`) даёт `invalidDate`: формат совпал, но даты не существует.
