@@ -1,0 +1,41 @@
+# --- Рабочие и локальные данные ---
+data/test.csv
+test.csv
+
+# --- Результаты валидатора ---
+reports/
+validator-report.jsonl
+validator-report.*
+*.tmp
+.*.tmp
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# --- Секреты и окружение ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

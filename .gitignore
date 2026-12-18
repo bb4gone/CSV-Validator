@@ -1,0 +1,53 @@
+# --- Рабочие и локальные данные (НЕ публиковать) ---
+/data/
+test.csv
+*.local
+*.private
+*.secret
+
+# --- Секреты и окружение ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*
+
+# --- Результаты работы валидатора ---
+reports/
+validator-report.*
+*.tmp
+.*.tmp
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

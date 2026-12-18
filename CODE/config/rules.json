@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "limits": {
+    "maxErrorsDetail": 1000,
+    "maxWarningsDetail": 1000
+  },
+  "rules": {
+    "bank_transactions": {
+      "description": "Банковские транзакции: 21 колонка, разделитель «;», заголовок в первой строке",
+      "dialect": {
+        "delimiter": ";",
+        "quoteChar": "\"",
+        "doubleQuote": true,
+        "encoding": "utf-8-sig",
+        "hasHeader": true,
+        "maxFieldSize": 10485760
+      },
+      "header": {
+        "columnOrder": "any",
+        "unknownColumns": "warning",
+        "duplicateColumns": "error",
+        "allowTrailingDelimiter": false,
+        "trim": true,
+        "caseInsensitive": false
+      },
+      "columns": [
+        {
+          "name": "processingDate",
+          "header": ["Дата обработки транзакции Банком"],
+          "required": true,
+          "checks": [
+            {
+              "type": "date",
+              "format": "auto",
+              "candidates": ["dd.mm.yyyy"],
+              "inferScope": "file",
+              "emptyColumn": true,
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "transactionDate",
+          "header": ["Дата совершения транзакции"],
+          "required": true,
+          "checks": [
+            {
+              "type": "date",
+              "format": "auto",
+              "candidates": ["dd.mm.yyyy", "yyyy-mm-dd"],
+              "inferScope": "file",
+              "emptyColumn": true,
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "transactionTime",
+          "header": ["Время совершения транзакции"],
+          "required": true,
+          "checks": [
+            {
+              "type": "time",
+              "format": "auto",
+              "candidates": ["HH:mm:ss"],
+              "inferScope": "file",
+              "emptyColumn": true,
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "customerName",
+          "header": ["Наименование Заказчика (юр.лица)"],
+          "required": true,
+          "checks": [
+            {"type": "string", "maxLength": 200, "severity": "error"}
+          ]
+        },
+        {
+          "name": "customerInn",
+          "header": ["ИНН Заказчика"],
+          "required": true,
+          "checks": [
+            {
+              "type": "regex",
+              "pattern": "^\\d{10}$",
+              "severity": "error",
+              "message": "ИНН заказчика должен состоять из 10 цифр: получено «{value}»"
+            }
+          ]
+        },
+        {
+          "name": "outletName",
+          "header": ["Название Торговой точки/розничной сети Заказчика"],
+          "required": true,
+          "checks": [
+            {"type": "string", "maxLength": 200, "severity": "error"}
+          ]
+        },
+        {
+          "name": "outletAddress",
+          "header": ["Адрес Торговой точки"],
+          "required": true,
+          "checks": [
+            {"type": "string", "maxLength": 300, "severity": "error"}
+          ]
+        },
+        {
+          "name": "terminalId",
+          "header": ["Идентификатор платежного терминала"],
+          "required": true,
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{1,20}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "cardNumber",
+          "header": ["Номер банковской карты"],
+          "required": true,
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{6}\\*{6}\\d{4}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "amount",
+          "header": ["Сумма операции, руб."],
+          "required": true,
+          "checks": [
+            {
+              "type": "decimal",
+              "decimalSeparator": ",",
+              "allowSign": true,
+              "min": -100000000,
+              "max": 100000000,
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "feeRate",
+          "header": ["Общий размер вознаграждения, %"],
+          "required": true,
+          "checks": [
+            {
+              "type": "decimal",
+              "decimalSeparator": ",",
+              "allowSign": false,
+              "min": 0,
+              "max": 100,
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "feeAmount",
+          "header": ["Вознаграждение в адрес Компании, руб."],
+          "required": true,
+          "checks": [
+            {
+              "type": "decimal",
+              "decimalSeparator": ",",
+              "allowSign": true,
+              "min": -100000000,
+              "max": 100000000,
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "city",
+          "header": ["Город"],
+          "required": true,
+          "checks": [
+            {"type": "string", "minLength": 2, "maxLength": 100, "severity": "error"}
+          ]
+        },
+        {
+          "name": "authCode",
+          "header": ["Код авторизации"],
+          "required": true,
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{6}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "rrn",
+          "header": ["Уникальный номер операции (RRN)"],
+          "required": true,
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{12}$", "severity": "error"},
+            {"type": "unique", "scope": "file", "backend": "sqlite", "severity": "error"}
+          ]
+        },
+        {
+          "name": "googleToken",
+          "header": ["google_токен"],
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{6}\\*{6}\\d{4}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "samsungToken",
+          "header": ["samsung_токен"],
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{6}\\*{6}\\d{4}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "appleToken",
+          "header": ["apple_токен"],
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{6}\\*{6}\\d{4}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "mirToken",
+          "header": ["Мир_токен", "mir_токен"],
+          "checks": [
+            {"type": "regex", "pattern": "^\\d{6}\\*{6}\\d{4}$", "severity": "error"}
+          ]
+        },
+        {
+          "name": "loyaltyProgram",
+          "header": ["Код программы лояльности"],
+          "checks": [
+            {
+              "type": "enum",
+              "values": ["ТестБонус", "ОПМ-Бонус"],
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "promo",
+          "header": ["Акция в ОМП"],
+          "checks": [
+            {"type": "string", "maxLength": 100, "severity": "error"}
+          ]
+        }
+      ],
+      "rowChecks": [
+        {"type": "rowWidth", "severity": "error"},
+        {
+          "type": "compareDates",
+          "left": "processingDate",
+          "operator": "ge",
+          "right": "transactionDate",
+          "severity": "error",
+          "message": "Дата обработки не может быть раньше даты совершения транзакции"
+        },
+        {
+          "type": "requiredIf",
+          "field": "loyaltyProgram",
+          "when": {"field": "mirToken", "operator": "notEmpty"},
+          "severity": "error",
+          "message": "Код программы лояльности обязателен при заполненном Мир_токен"
+        }
+      ]
+    }
+  }
+}
