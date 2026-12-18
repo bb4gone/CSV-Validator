@@ -77,7 +77,7 @@ KVd05/
 │  │  ├─ report.py        # потоковая запись meta/error/summary, атомарная замена, лимиты
 │  │  └─ models.py        # Issue, Severity, Summary, Rule
 │  ├─ config/rules.json   # правило bank_transactions (21 колонка, заголовок)
-│  ├─ config/rules2.json  # правило bank_transactions без заголовка (hasHeader: false, index)
+│  ├─ config/rules2.json  # правило bank_transactions без заголовка (hasHeader: false, index; loyaltyProgram severity: error)
 │  ├─ data/demo.csv       # синтетические демо-данные (публикуются)
 │  ├─ data2/              # тестовые примеры для rules2 (UTF-8 и cp1251)
 │  ├─ validate.cmd, validate2.cmd  # пакетный запуск, отдельный отчёт на файл
@@ -88,6 +88,8 @@ KVd05/
 ├─ README.md, ACCEPTANCE.md, DEMO.md, PROJECT_BRIEF.md, DESIGN.md, DESIGN_REVIEW.md
 └─ .gitignore
 ```
+
+**Ожидаемые различия демонстрационных правил.** `rules.json` — заголовок, `columnOrder: any`, `skipEmptyRows: true`, `stopAtMarker: "Итого к оплате"`, у `loyaltyProgram` `severity: warning`; `rules2.json` — без заголовка (`hasHeader: false`, позиционные `index`), `columnOrder: strict`, `loyaltyProgram` `severity: error`, `skipEmptyRows`/`stopAtMarker` не заданы. Различие `warning`/`error` у `loyaltyProgram` ожидаемое и закреплено в A10; при изменении правил синхронизировать осознанно.
 
 **Поток выполнения (`validate`)**:
 1. Загрузить конфиг (`--config`, по умолчанию `config/rules.json`), проверить схему и скомпилировать `regex`, взять правило `--rule` (иначе код 2, отчёт не создаётся).
@@ -198,7 +200,7 @@ KVd05/
 | Максимальная длина `value` в отчёте | 200 символов |
 | Коды возврата | `0` / `1` / `2` |
 
-> Реальные `data/test.csv` остаются для разработки локально; в публичный репозиторий не входят. Демонстрация и приёмка — на синтетическом `data/demo.csv`.
+> Реальные `data/test.csv` остаются для разработки локально; в публичный репозиторий не входят. Демонстрация и приёмка — на синтетических `data/demo.csv` и `data/demo1.csv`.
 
 ## 6. Проверки приёмки (для `ACCEPTANCE.md`)
 
@@ -212,5 +214,5 @@ KVd05/
 - **A8. Кодировка и восстановление**: `cp1251`; `encoding: "auto"` (UTF-8/UTF-16/UTF-32 по BOM или строгий UTF-8, иначе cp1251); битые байты → `encodingReplacement` (одна запись, обработка продолжена); NUL-байт; превышение `maxFieldSize` / `csv.Error` → `parseError` и продолжение; многострочные поля в кавычках — корректные `line`/`row`.
 - **A12. Пропуск служебных строк**: `skipEmptyRows` пропускает пустые строки/строки из разделителей; `stopAtMarker` прекращает чтение на маркере (например, «Итого к оплате»); такие строки не дают `rowWidth` и не входят в `records_total`.
 - **A9. Ошибка записи отчёта**: недоступный каталог/занятый файл → код 2, tmp удалён, вход не тронут.
-- **A10. Безопасность и данные**: публикуемые файлы не содержат реальных реквизитов/ПДн/ключей; рабочие данные отсутствуют в Git-индексе и истории; демонстрация — на синтетическом `data/demo.csv`.
+- **A10. Безопасность и данные**: публикуемые файлы не содержат реальных реквизитов/ПДн/ключей; рабочие данные отсутствуют в Git-индексе и истории; демонстрация — на синтетических `data/demo.csv` и `data/demo1.csv`; проверяются структура и содержимое `demo1.csv`, отсутствие секретов и ожидаемое различие `severity` у `loyaltyProgram` между `rules.json` (`warning`) и `rules2.json` (`error`).
 - **Ручные проверки**: просмотр отчёта (jsonl/json/csv/txt) и stdout, проверка README-инструкции на чистом окружении с Python 3.11+.

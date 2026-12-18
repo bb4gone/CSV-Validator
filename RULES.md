@@ -4,7 +4,7 @@
 
 Схема строгая: **неизвестные ключи на любом уровне считаются ошибкой конфигурации** (код возврата `2`, код `configInvalid`). Проверить файл без обработки данных: `python -m validator check-config`.
 
-Рабочий пример из 21 колонки — `CODE/config/rules.json`, правило `bank_transactions`.
+Рабочий пример из 21 колонки — `CODE/config/rules.json`, правило `bank_transactions`. Второй демонстрационный пример — `CODE/config/rules2.json`: то же правило без заголовка (`hasHeader: false`, позиционные `index`), `columnOrder: strict`, `loyaltyProgram` `severity: error` (в `rules.json` — `warning`; различие ожидаемое, закреплено тестом A10).
 
 ## 1. Структура верхнего уровня
 

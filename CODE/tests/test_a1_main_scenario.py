@@ -47,6 +47,7 @@ EXPECTED_DEMO_CODES = Counter(
         "unexpectedTrailingDelimiter": 1,
     }
 )
+EXPECTED_DEMO_SEVERITIES = Counter({"error": 16, "warning": 1})
 
 
 class A1MainScenarioTest(unittest.TestCase):
@@ -74,6 +75,11 @@ class A1MainScenarioTest(unittest.TestCase):
             errs = issues(records)
             self.assertEqual(len(errs), 17)
             self.assertEqual(Counter(error_codes(records)), EXPECTED_DEMO_CODES)
+            self.assertEqual(Counter(e["severity"] for e in errs), EXPECTED_DEMO_SEVERITIES)
+            self.assertEqual(
+                [e["severity"] for e in errs if e["code"] == "notInEnum"],
+                ["warning"],
+            )
             required_fields = {
                 "file",
                 "row",
@@ -102,8 +108,8 @@ class A1MainScenarioTest(unittest.TestCase):
             self.assertEqual(fs["status"], "errors")
             self.assertEqual(fs["records_total"], 21)
             self.assertEqual(fs["records_checked"], 21)
-            self.assertEqual(fs["errors"], 17)
-            self.assertEqual(fs["warnings"], 0)
+            self.assertEqual(fs["errors"], 16)
+            self.assertEqual(fs["warnings"], 1)
             self.assertFalse(fs["truncated"])
             self.assertEqual(fs["errors_omitted"], 0)
             self.assertEqual(fs["by_code"], dict(EXPECTED_DEMO_CODES))
@@ -115,10 +121,12 @@ class A1MainScenarioTest(unittest.TestCase):
             rs = run_summaries[0]
             self.assertEqual(rs["status"], "errors")
             self.assertEqual(rs["records_total"], 21)
-            self.assertEqual(rs["errors"], 17)
+            self.assertEqual(rs["errors"], 16)
+            self.assertEqual(rs["warnings"], 1)
             self.assertEqual(records[-1], rs)
 
-            self.assertIn("ошибок: 17", proc.stdout)
+            self.assertIn("ошибок: 16", proc.stdout)
+            self.assertIn("предупреждений: 1", proc.stdout)
             self.assertIn("Отчёт: " + str(report), proc.stdout)
             self.assertNotIn("patternMismatch", proc.stdout)
             self.assertNotIn("rowWidth", proc.stdout)
@@ -137,9 +145,17 @@ class A1MainScenarioTest(unittest.TestCase):
             self.assertEqual(set(data.keys()), {"meta", "errors", "summaries"})
             self.assertEqual(data["meta"]["report_format"], "json")
             self.assertEqual(len(data["errors"]), 17)
+            self.assertEqual(
+                Counter(e["severity"] for e in data["errors"]),
+                EXPECTED_DEMO_SEVERITIES,
+            )
             self.assertEqual(len(data["summaries"]), 2)
             self.assertEqual(data["summaries"][0]["scope"], "file")
+            self.assertEqual(data["summaries"][0]["errors"], 16)
+            self.assertEqual(data["summaries"][0]["warnings"], 1)
             self.assertEqual(data["summaries"][1]["scope"], "run")
+            self.assertEqual(data["summaries"][1]["errors"], 16)
+            self.assertEqual(data["summaries"][1]["warnings"], 1)
 
             csv_report = tmp / "r.csv"
             proc = run_cli(
@@ -156,6 +172,10 @@ class A1MainScenarioTest(unittest.TestCase):
             self.assertEqual(type_counts["meta"], 1)
             self.assertEqual(type_counts["error"], 17)
             self.assertEqual(type_counts["summary"], 2)
+            self.assertEqual(
+                Counter(r[9] for r in rows[1:] if r[0] == "error"),
+                EXPECTED_DEMO_SEVERITIES,
+            )
             for row in rows[1:]:
                 if row[0] == "error":
                     json.loads(row[-1])
@@ -169,7 +189,8 @@ class A1MainScenarioTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 1, proc.stderr)
             text = txt_report.read_text(encoding="utf-8")
             self.assertTrue(text.startswith("META "))
-            self.assertEqual(text.count("[ERROR]"), 17)
+            self.assertEqual(text.count("[ERROR]"), 16)
+            self.assertEqual(text.count("[WARNING]"), 1)
             self.assertIn("SUMMARY scope=file", text)
             self.assertIn("SUMMARY scope=run", text)
 
