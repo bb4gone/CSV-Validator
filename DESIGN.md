@@ -16,8 +16,8 @@
 
 **Данные (R14)**:
 - `data/test.csv` — рабочие данные для локальной разработки; **не публикуются** (исключаются из Git через `.gitignore`, проверяется история).
-- `data/demo.csv` — синтетический набор для демонстрации/README/приёмки (та же структура 21 колонки и форматы значений, включая типовые ошибочные строки).
-- Реальные данные не попадают в публикуемый репозиторий и не упоминаются в документации.
+- `CODE/data/demo.csv`, `CODE/data/demo1.csv`, `CODE/data2/demo20.csv`, `demo21.csv`, `demo22.csv` — синтетические наборы для демонстрации/README/приёмки (21 колонка; `demo1.csv` — 100 строк: заголовок, 96 записей и 3 служебные строки).
+- Содержимое реальных данных не попадает в публикуемый репозиторий и не упоминается в документации.
 
 ## 2. Функциональные требования
 
@@ -174,7 +174,7 @@ KVd05/
 | R11 | `limits.*`, `--max-errors-detail`, `--max-warnings-detail` | `report.py` (счётчики) | поля `truncated`, `errors_omitted`, `warnings_omitted` | A5 |
 | R12 | `--report-format`, атомарная запись | `report.py` | — | A4, A9 |
 | R13 | `validate/list-rules/check-config` | `__main__.py` | `configInvalid`, `unknownRule`, `noInput`, `reportWriteError` | A1, A2 |
-| R14 | `.gitignore`, `data/demo.csv` | проверка репозитория/истории | — | A10 |
+| R14 | `.gitignore`, `CODE/data/demo.csv`, `CODE/data/demo1.csv` | проверка репозитория/истории | — | A10, A10b |
 
 Прочие коды: `configInvalid` (ошибки загрузки конфига, код 2), `reportWriteError` (код 2), `noInput` (код 2).
 

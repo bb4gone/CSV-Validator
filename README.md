@@ -26,7 +26,7 @@
 - лимиты деталей `maxErrorsDetail`/`maxWarningsDetail` (по умолчанию 1000, `0` — без лимита) при полных счётчиках `by_code`/`by_column` и полях `truncated`, `errors_omitted`, `warnings_omitted` (R11);
 - атомарная запись отчёта (tmp в том же каталоге + `os.replace`, очистка tmp при сбое), экранирование и обрезка значения до 200 символов, вход не изменяется (R12);
 - CLI: `validate`, `list-rules`, `check-config`; `--input` повторяемый (файлы и каталоги), `--recursive`, `--glob`, `--report`, `--report-format`, `--max-errors-detail`, `--max-warnings-detail`, `--quiet` (R13);
-- безопасные данные: демонстрация на синтетическом `CODE/data/demo.csv`; рабочие данные не публикуются (R14).
+- безопасные данные: демонстрация на синтетических `CODE/data/demo.csv` и `CODE/data/demo1.csv`; рабочие данные не публикуются (R14).
 
 Структура проекта:
 
@@ -36,7 +36,7 @@ KVd05/
 │  ├─ validator/         # __main__, config, reader, header, checks, formats, report, models
 │  ├─ config/rules.json  # правило bank_transactions (21 колонка, заголовок, encoding auto)
 │  ├─ config/rules2.json # правило без заголовка (hasHeader false, index, columnOrder strict; loyaltyProgram: error — ожидаемо)
-│  ├─ data/demo.csv      # синтетические демо-данные (публикуются)
+│  ├─ data/demo.csv, data/demo1.csv # синтетические демо-данные (публикуются)
 │  ├─ data2/             # тестовые примеры для rules2 (UTF-8 и cp1251)
 │  ├─ validate.cmd       # пакетный запуск по data/ + rules.json, отчёт на каждый файл
 │  ├─ validate2.cmd      # пакетный запуск по data2/ + rules2.json, отчёт на каждый файл
