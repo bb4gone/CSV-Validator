@@ -26,7 +26,7 @@ python -m validator validate --config config/rules.json --rule bank_transactions
 Конфигурация корректна: правил — 1
 bank_transactions — Банковские транзакции: 21 колонка, разделитель «;», заголовок в первой строке
 Файлов: 1; записей: 21 (проверено: 21); ошибок: 16; предупреждений: 1
-Отчёт: C:\usr\ZC\KVd05\CODE\reports\demo.jsonl
+Отчёт: CODE\reports\demo.jsonl
 ```
 
 В `reports/demo.jsonl` — 1 запись `meta`, 17 записей `error` (16 с `severity: error` и 1 с `severity: warning` — `notInEnum` у `loyaltyProgram`) и 2 записи `summary` (файла и запуска). Фрагмент отчёта:

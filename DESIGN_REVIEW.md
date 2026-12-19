@@ -1,6 +1,6 @@
 # Ревью DESIGN.md на соответствие требованиям
 
-Проанализирован `C:\usr\ZC\KVd05\DESIGN.md` и сверен с `PROJECT_BRIEF.md`, `AGENTS.md`, `НАЧНИ_ЗДЕСЬ.md`, `ACCEPTANCE.md` и `data/test.csv`.
+Проанализирован `DESIGN.md` и сверен с `PROJECT_BRIEF.md`, `AGENTS.md`, `НАЧНИ_ЗДЕСЬ.md`, `ACCEPTANCE.md` и `data/test.csv`.
 
 ## Общий вывод
 

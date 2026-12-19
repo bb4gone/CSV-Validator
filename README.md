@@ -44,7 +44,6 @@ KVd05/
 │  └─ .gitignore         # исключает рабочие данные, reports/, *.tmp, __pycache__/
 ├─ data/                 # локальные рабочие данные (не публикуются, в .gitignore)
 ├─ RULES.md              # описание синтаксиса rules.json
-├─ git-init.cmd          # вспомогательная инициализация локального Git-репозитория
 └─ README.md, ACCEPTANCE.md, DEMO.md, DESIGN.md, DESIGN_REVIEW.md, PROJECT_BRIEF.md, AGENTS.md
 ```
 
@@ -97,7 +96,7 @@ python -m validator validate --config config/rules.json --rule bank_transactions
 
 ```
 Файлов: 1; записей: 21 (проверено: 21); ошибок: 16; предупреждений: 1
-Отчёт: C:\usr\ZC\KVd05\CODE\reports\demo.jsonl
+Отчёт: CODE\reports\demo.jsonl
 ```
 
 В `reports/demo.jsonl` записаны `meta`, 17 записей `error` (16 с `severity: error` и 1 с `severity: warning` — `notInEnum` у `loyaltyProgram`) и две `summary` (файла и запуска). Найденные коды: `invalidDate`, `formatMismatch`, `invalidTime`, `requiredMissing` (2), `patternMismatch` (2), `notInEnum`, `notNumeric`, `outOfRange`, `lengthOutOfRange`, `duplicateValue`, `rowWidth`, `compareFailed`, `unrecognizedDate`, `unrecognizedTime`, `unexpectedTrailingDelimiter`. Пример записи:
@@ -123,7 +122,7 @@ python -m validator validate --config config/rules.json --rule bank_transactions
 - основной сценарий на `demo.csv`: 21 запись, 16 ошибок и 1 предупреждение, код 1; повторный запуск даёт идентичный отчёт (кроме `elapsed_ms`), входной файл не изменяется;
 - сценарии A1–A10 покрывают форматы отчётов, пустой/некорректный ввод (коды 2), границы форматов и лимиты, каталоги/несколько файлов/`hasHeader: false`, алиасы и `columnOrder`, `requiredIf`/`compare`/`compareDates`, кодировки `cp1251`/битые байты/NUL/многострочные поля, ошибки записи отчёта и синтетичность данных.
 
-Требуют ручного выполнения: запуск на чистом окружении с Python 3.11+ (в текущей среде Python 3.15.2), просмотр отчётов JSON/CSV/TXT в Excel/редакторе, при необходимости — скриншоты/запись. Git-репозиторий инициализирован в `C:\usr\ZC\KVd05`.
+Требуют ручного выполнения: запуск на чистом окружении с Python 3.11+ (в текущей среде Python 3.15.2), просмотр отчётов JSON/CSV/TXT в Excel/редакторе, при необходимости — скриншоты/запись. Git-репозиторий инициализирован в корне проекта.
 
 ## Демонстрация и ограничения
 

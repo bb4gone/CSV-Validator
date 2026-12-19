@@ -14,7 +14,7 @@
 - Конфигурация: `CODE/config/rules.json` (правило `bank_transactions`: заголовок, `encoding: auto`, `skipEmptyRows`, `stopAtMarker`, `loyaltyProgram` severity `warning`), `CODE/config/rules2.json` (то же правило без заголовка: `hasHeader: false`, позиционные `index`, `loyaltyProgram` severity `error` — ожидаемое отличие, закреплённое тестом A10)
 - Демо-данные: `CODE/data/demo.csv` и `CODE/data/demo1.csv` (синтетика, публикуются); `CODE/data2/` — примеры для `rules2` (`demo20.csv`, `demo21.csv`, `demo22.csv`)
 - Рабочие данные: `data/test.csv` (локально, не публикуются); тестовый файл `CODE/data/demo1.csv` — 100 строк синтетики после обезличивания (cp1251; заголовок + 96 записей по 21 колонке + 3 служебные строки; входит в репозиторий; A10 проверяет структуру, синтетические маркеры, отсутствие рабочих значений и секретов, а также разрешает оба файла в `CODE/data`)
-- Скрипты запуска: `CODE/validate.cmd`, `CODE/validate2.cmd`; `git-init.cmd` — инициализация локального Git
+- Скрипты запуска: `CODE/validate.cmd`, `CODE/validate2.cmd`
 - Тесты: `CODE/tests/` (`test_a1_main_scenario.py` … `test_a10_security_data.py`, `helpers.py`)
 - Документы: `README.md`, `RULES.md`, `ACCEPTANCE.md`, `DEMO.md`, `DESIGN.md`, `DESIGN_REVIEW.md`, `PROJECT_BRIEF.md`
 
@@ -28,4 +28,4 @@
 - Автотесты приёмки: `python -m unittest discover -s tests -t .`
 - Объёмный сценарий ~100 МБ (вручную): `$env:KVDO5_PERF="1"; python -m unittest tests.test_a3_boundaries.A3BoundariesTest.test_large_file_100mb_performance_optional -v`
 - Ожидаемые коды возврата `validate`: `0` — ошибок нет, `1` — есть ошибки, `2` — ошибка конфигурации/запуска/записи отчёта.
-- Git: репозиторий в `C:\usr\ZC\KVd05`; публикация — только по отдельной команде пользователя.
+- Git: репозиторий в корне проекта; публикация — только по отдельной команде пользователя.
